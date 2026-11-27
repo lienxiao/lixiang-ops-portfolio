@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>李襄 · 内容策划 / 运营作品集</title>
+<style>
+  :root{
+    --bg:#1c1719;
+    --panel:#2a2226;
+    --text:#f2ecec;
+    --sub:#9c8f92;
+    --accent:#c98a8a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{
+    width:100%;height:100%;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+    overflow:hidden;
+    -webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;
+  }
+  @media print{ body{display:none !important;} }
+
+  .wrap{display:flex;flex-direction:column;width:100%;height:100vh;height:100dvh;}
+
+  header{
+    flex:0 0 auto;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 20px;
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  header .brand{font-size:14px;letter-spacing:.12em;color:var(--sub);}
+  header .brand b{color:var(--text);font-weight:600;}
+  header .pager{font-size:13px;color:var(--sub);letter-spacing:.05em;}
+  header .pager b{color:var(--accent);font-weight:600;}
+
+  .stage{
+    position:relative;flex:1 1 auto;
+    display:flex;align-items:center;justify-content:center;
+    padding:18px 64px;min-height:0;
+  }
+  .sheet{
+    display:none;align-items:center;justify-content:center;width:100%;height:100%;
+  }
+  .sheet.active{display:flex;}
+  .sheet img{
+    max-width:100%;max-height:100%;
+    object-fit:contain;
+    border-radius:6px;
+    box-shadow:0 18px 50px rgba(0,0,0,.55);
+    -webkit-user-drag:none;user-drag:none;
+    pointer-events:none;
+  }
+
+  .nav{
+    position:absolute;top:50%;transform:translateY(-50%);
+    width:44px;height:44px;border-radius:50%;
+    background:rgba(42,34,38,.85);border:1px solid rgba(255,255,255,.12);
+    color:var(--text);font-size:20px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    z-index:5;transition:background .2s;
+  }
+  .nav:hover{background:rgba(201,138,138,.9);}
+  .nav.prev{left:14px;}
+  .nav.next{right:14px;}
+  .nav:disabled{opacity:.25;cursor:default;}
+
+  footer{
+    flex:0 0 auto;padding:12px 20px 18px;
+    display:flex;flex-direction:column;gap:10px;align-items:center;
+  }
+  .dots{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;max-width:90%;}
+  .dots i{
+    width:8px;height:8px;border-radius:50%;
+    background:rgba(255,255,255,.18);cursor:pointer;
+  }
+  .dots i.on{background:var(--accent);width:20px;border-radius:4px;}
+  .tip{font-size:11px;color:var(--sub);letter-spacing:.05em;}
+
+  /* 全屏看图浮层 */
+  .overlay{
+    position:fixed;inset:0;z-index:50;
+    background:rgba(10,8,9,.96);
+    display:none;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .overlay.open{display:flex;}
+  .overlay .ov-img{
+    max-width:100%;max-height:100%;object-fit:contain;
+    transform-origin:center center;will-change:transform;
+    -webkit-user-drag:none;user-drag:none;
+  }
+  .ov-close{
+    position:fixed;top:14px;right:14px;z-index:51;
+    width:40px;height:40px;border-radius:50%;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+    color:#fff;font-size:20px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .ov-hint{
+    position:fixed;bottom:16px;left:0;right:0;z-index:51;
+    text-align:center;font-size:12px;color:var(--sub);pointer-events:none;
+  }
+
+  /* 手机竖屏：压缩框架，图片宽度尽量撑满 */
+  @media (max-width:640px) and (orientation:portrait){
+    header{padding:10px 12px;}
+    header .brand{font-size:12px;letter-spacing:.06em;}
+    header .pager{font-size:12px;}
+    .stage{padding:10px 6px;}
+    .nav{width:38px;height:38px;font-size:17px;}
+    .nav.prev{left:4px;}
+    .nav.next{right:4px;}
+    footer{padding:8px 10px 12px;gap:8px;}
+    .tip{font-size:10px;}
+  }
+
+  /* 手机横屏：高度有限，压缩框架，让图片尽量占满 */
+  @media (orientation:landscape) and (max-height:500px){
+    header{padding:6px 14px;}
+    header .brand{font-size:12px;}
+    header .pager{font-size:12px;}
+    .stage{padding:6px 46px;}
+    footer{padding:6px 10px 8px;gap:6px;}
+    .dots i{width:6px;height:6px;}
+    .dots i.on{width:14px;}
+    .tip{font-size:10px;}
+    .nav{width:34px;height:34px;font-size:16px;}
+    .nav.prev{left:6px;}
+    .nav.next{right:6px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><b>李襄 LI XIANG</b> · 内容策划 / 运营作品集</div>
+    <div class="pager"><b id="cur">1</b> / <span id="total">14</span></div>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="sheet active"><img src="page_01.jpg" alt="作品集第1页"></div>
+    <div class="sheet"><img src="page_02.jpg" alt="作品集第2页"></div>
+    <div class="sheet"><img src="page_03.jpg" alt="作品集第3页"></div>
+    <div class="sheet"><img src="page_04.jpg" alt="作品集第4页"></div>
+    <div class="sheet"><img src="page_05.jpg" alt="作品集第5页"></div>
+    <div class="sheet"><img src="page_06.jpg" alt="作品集第6页"></div>
+    <div class="sheet"><img src="page_07.jpg" alt="作品集第7页"></div>
+    <div class="sheet"><img src="page_08.jpg" alt="作品集第8页"></div>
+    <div class="sheet"><img src="page_09.jpg" alt="作品集第9页"></div>
+    <div class="sheet"><img src="page_10.jpg" alt="作品集第10页"></div>
+    <div class="sheet"><img src="page_11.jpg" alt="作品集第11页"></div>
+    <div class="sheet"><img src="page_12.jpg" alt="作品集第12页"></div>
+    <div class="sheet"><img src="page_13.jpg" alt="作品集第13页"></div>
+    <div class="sheet"><img src="page_14.jpg" alt="作品集第14页"></div>
+
+    <button class="nav prev" id="prev" aria-label="上一页">‹</button>
+    <button class="nav next" id="next" aria-label="下一页">›</button>
+  </div>
+
+  <footer>
+    <div class="dots" id="dots"></div>
+    <div class="tip">本页面为在线预览，仅供查看，不提供源文件下载</div>
+  </footer>
+</div>
+
+<!-- 全屏看图浮层 -->
+<div class="overlay" id="overlay">
+  <img class="ov-img" id="ovImg" src="" alt="放大查看">
+  <button class="ov-close" id="ovClose" aria-label="关闭">✕</button>
+  <div class="ov-hint">双击或双指可放大查看，点右上角关闭</div>
+</div>
+
+<script>
+(function(){
+  var sheets = Array.prototype.slice.call(document.querySelectorAll('.sheet'));
+  var total = sheets.length;
+  var cur = 0;
+  var curEl = document.getElementById('cur');
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var dotsBox = document.getElementById('dots');
+
+  document.getElementById('total').textContent = total;
+
+  sheets.forEach(function(_, i){
+    var d = document.createElement('i');
+    d.addEventListener('click', function(){ go(i); });
+    dotsBox.appendChild(d);
+  });
+  var dots = Array.prototype.slice.call(dotsBox.children);
+
+  function go(n){
+    cur = Math.max(0, Math.min(total - 1, n));
+    sheets.forEach(function(s, i){ s.classList.toggle('active', i === cur); });
+    dots.forEach(function(d, i){ d.classList.toggle('on', i === cur); });
+    curEl.textContent = cur + 1;
+    prev.disabled = cur === 0;
+    next.disabled = cur === total - 1;
+  }
+
+  prev.addEventListener('click', function(){ go(cur - 1); });
+  next.addEventListener('click', function(){ go(cur + 1); });
+
+  /* ===== 全屏看图浮层 + 缩放 ===== */
+  var overlay = document.getElementById('overlay');
+  var ovImg = document.getElementById('ovImg');
+  var ovClose = document.getElementById('ovClose');
+  var scale = 1, tx = 0, ty = 0;
+
+  function applyTransform(){
+    ovImg.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
+  }
+  function resetZoom(){
+    scale = 1; tx = 0; ty = 0; applyTransform();
+  }
+  function openOverlay(){
+    ovImg.src = sheets[cur].querySelector('img').src;
+    resetZoom();
+    overlay.classList.add('open');
+  }
+  function closeOverlay(){
+    overlay.classList.remove('open');
+    resetZoom();
+  }
+
+  document.getElementById('stage').addEventListener('click', function(e){
+    if(e.target === prev || e.target === next) return;
+    openOverlay();
+  });
+  ovClose.addEventListener('click', closeOverlay);
+  overlay.addEventListener('click', function(e){
+    if(e.target === overlay) closeOverlay();
+  });
+
+  // 双击切换放大 / 还原
+  var lastTap = 0;
+  ovImg.addEventListener('dblclick', function(){
+    if(scale > 1){ resetZoom(); }
+    else { scale = 2.2; tx = 0; ty = 0; applyTransform(); }
+  });
+
+  // 双指缩放 + 拖动平移
+  var pinchStart = 0, lastDist = 0, dragStart = null;
+  ovImg.addEventListener('touchstart', function(e){
+    if(e.touches.length === 2){
+      pinchStart = true;
+      lastDist = dist(e);
+      dragStart = null;
+    } else if(e.touches.length === 1 && scale > 1){
+      dragStart = {x: e.touches[0].clientX - tx, y: e.touches[0].clientY - ty};
+    }
+  }, {passive:false});
+  ovImg.addEventListener('touchmove', function(e){
+    e.preventDefault();
+    if(e.touches.length === 2 && pinchStart){
+      var d = dist(e);
+      scale = Math.max(1, Math.min(3, scale * (d / lastDist)));
+      lastDist = d;
+      applyTransform();
+    } else if(e.touches.length === 1 && dragStart){
+      tx = e.touches[0].clientX - dragStart.x;
+      ty = e.touches[0].clientY - dragStart.y;
+      applyTransform();
+    }
+  }, {passive:false});
+  ovImg.addEventListener('touchend', function(e){
+    if(e.touches.length < 2) pinchStart = false;
+    if(e.touches.length === 0) dragStart = null;
+  });
+  function dist(e){
+    var a = e.touches[0], b = e.touches[1];
+    return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  }
+
+  // 键盘翻页 + 拦截查看源码/打印/保存快捷键
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k === 'Escape'){ closeOverlay(); return; }
+    if(overlay.classList.contains('open')) return;
+    if(k === 'ArrowLeft'){ go(cur - 1); e.preventDefault(); }
+    else if(k === 'ArrowRight'){ go(cur + 1); e.preventDefault(); }
+    else if(k === 'F12'){ e.preventDefault(); }
+    else if((e.ctrlKey || e.metaKey) && ['p','s','u'].indexOf(k.toLowerCase()) > -1){ e.preventDefault(); }
+    else if((e.ctrlKey || e.metaKey) && e.shiftKey && ['i','j','c'].indexOf(k.toLowerCase()) > -1){ e.preventDefault(); }
+  });
+
+  // 滑动翻页（移动端，浮层打开时不触发）
+  var sx = 0, sy = 0;
+  document.addEventListener('touchstart', function(e){
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(overlay.classList.contains('open')) return;
+    var dx = e.changedTouches[0].clientX - sx;
+    var dy = e.changedTouches[0].clientY - sy;
+    if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)){
+      if(dx < 0) go(cur + 1); else go(cur - 1);
+    }
+  }, {passive:true});
+
+  // 防护：屏蔽右键、选中、拖拽、长按菜单
+  document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  document.addEventListener('selectstart', function(e){ e.preventDefault(); });
+  document.addEventListener('dragstart', function(e){ e.preventDefault(); });
+  document.addEventListener('touchcallout', function(e){ e.preventDefault(); });
+  window.addEventListener('beforeprint', function(){ document.body.style.display = 'none'; });
+
+  go(0);
+})();
+</script>
+</body>
+</html>
